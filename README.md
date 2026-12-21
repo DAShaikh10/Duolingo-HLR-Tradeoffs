@@ -72,6 +72,10 @@ report/    LaTeX source and PDF
 
 ## Credits
 
-HLR and the dataset come from B. Settles and B. Meeder, [A Trainable Spaced Repetition Model for Language Learning](https://aclanthology.org/P16-1174/), ACL 2016. `src/hlr.py` is a Python 3 port of their code (© 2016 Duolingo Inc., MIT Licence).
+HLR and the dataset come from B. Settles and B. Meeder, [A Trainable Spaced Repetition Model for Language Learning](https://aclanthology.org/P16-1174/), ACL 2016. `src/hlr.py` is a Python 3 port of their code.
 
 This is an independent project and is not affiliated with Duolingo.
+
+## Licence
+
+The code is released under the [MIT Licence](LICENSE). `src/hlr.py` is based on Duolingo's code (© 2016 Duolingo Inc.), also under the MIT Licence; the full notice is at the top of that file. The report and figures are not covered by this licence.
