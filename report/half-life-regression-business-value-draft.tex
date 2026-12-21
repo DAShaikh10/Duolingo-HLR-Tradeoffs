@@ -1,0 +1,377 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[margin=1.8cm,columnsep=0.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Do Easy Wins Pay Off? Engagement, Learning and Business Value in Duolingo's Review Scheduling},pdfauthor={Danish Ali Shaikh}}
+\graphicspath{{../figures/}}
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\a\do\e\do\o\do\t\do\n}
+\setlist{nosep,leftmargin=1.2em}
+\captionsetup{font=footnotesize,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\tabcolsep}{3.5pt}
+\emergencystretch=2em
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\topfraction}{0.9}
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+
+\newcommand{\pstar}{p^{*}}
+\newcommand{\tagS}{\textsc{[S]}}
+\newcommand{\tagE}{\textsc{[E]}}
+\newcommand{\tagL}{\textsc{[L]}}
+\newcommand{\tagI}{\textsc{[I]}}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\Large\bfseries Do Easy Wins Pay Off?\\ Engagement, Learning and Business Value\\ in Duolingo's Review Scheduling\par}
+\vspace{5pt}
+{\large How raising the target of its half-life regression model from 50\% to 85\% affects learning, and when engagement could justify it\par}
+\vspace{6pt}
+Danish Ali Shaikh\\
+\end{center}
+\vspace{2pt}
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small Learning apps such as Duolingo use machine learning to decide when to show a word again. A hidden setting decides how early: the \emph{target recall}, the chance that the learner still remembers the word when it returns. A high target brings words back early, so most answers are right. Such easy wins may keep users coming back. A low target waits longer, so reviews are harder, and harder reviews may teach more.
+We ask how raising the target from 50\% to 85\% affects learning efficiency, and when extra engagement could justify it. Both targets are hypothetical. We combine Duolingo's public data with a simulation of two kinds of learner: one for whom every correct answer teaches the same, and one for whom harder reviews teach more.
+Compared with 50\%, 85\% helps learners remember more and is usually at least as efficient. But if harder reviews teach more, a moderate target is more efficient, and 85\% would need a rise in engagement several times larger than the data suggest. Duolingo's data cannot show which case holds; data from another app point to the second.
+For a business, the target is a product decision that trades user activity against learning, and the app's own model cannot reveal this trade-off. Learners can neither see the target nor judge its cost, which puts trust at risk. A company should test targets in a randomised experiment that protects long-term learning, and adopt 85\% only if engagement rises enough to make up for lost learning. It should also tell users what the target optimises. Learner settings are assumed; business effects are inferred, not measured.
+\end{minipage}
+\end{center}
+\vspace{8pt}
+]
+
+%% ------------------------------------------------------------------
+\section{Introduction}
+Language apps such as Duolingo teach vocabulary by \emph{spaced repetition}. A word comes back for review after a gap, and the gap grows as the learner gets to know the word.
+Duolingo has used a machine-learning model called half-life regression (HLR) to predict how fast each learner forgets each word~\cite{settles2016}. The app showed these predictions as strength bars that fade over time and offered the weakest words for practice, while learners chose when to practise.
+Any such system needs a rule for when a word is due again: how sure the app must be that the learner still remembers it. We call this hidden setting the \emph{target recall}, $\pstar$.
+
+With a low target (50\%), a word comes back only when the learner is as likely to forget it as to remember it. Gaps are long, reviews are few, and about half of the answers are wrong.
+With a high target (85\%), words come back sooner, and about 85 in 100 answers are right (Fig.~\ref{fig:dial}).
+These right answers are the \emph{easy wins} of the title. They feel like progress and may keep users coming back. But research on ``desirable difficulty'' suggests that a review teaches more when it is harder, as long as the learner can still answer it~\cite{bjork2009}. So the target may trade keeping users active against helping them learn.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\columnwidth]{fig0_dial.png}
+\caption{Illustration (from the formula, not from data): a higher target means the app asks again earlier, when more is still remembered.}
+\label{fig:dial}
+\end{figure}
+
+For the company, the target is a product decision with three kinds of outcome. The first is \emph{workload}: a higher target means more reviews, so learners spend more time on the same words. The second is \emph{engagement}: how often users return, for example the number of daily active users (DAU), which Duolingo reports to investors~\cite{duo10k}. The third is \emph{learning}: how much users actually remember. The product's value and its learning claims rest on it.
+
+The costs and gains of the target fall on different people. Learners spend the time and bear any loss in learning. They see only whether their answers are right, and they tend to rate easier practice as more effective than it is~\cite{kornell2008}. So they cannot judge the trade-off themselves. The company chooses the target and keeps any gain in engagement. This raises two issues of responsibility: transparency about what the target optimises, and accountability for whether the learning claims hold.
+
+\noindent\begin{minipage}{\columnwidth}\textbf{Research question:} \emph{How does raising the target recall from 50\% to 85\% affect learning efficiency, and under what conditions could the resulting change in user engagement justify this decision?}\end{minipage}
+By learning efficiency we mean how much a learner remembers per review. We do not assume that a higher target lowers it. Desirable difficulty suggests that it might, but we treat this as an assumption to test. Both targets are hypothetical scenarios, not a change Duolingo has made.
+A change is only worth making if it beats the other options, so we compare 85\% both with 50\% and with the most efficient target.
+
+We answer the question through four sub-questions:
+\begin{enumerate}[label=(\roman*)]
+\item How does the target change the gaps between reviews and the workload?
+\item Do Duolingo's data show that harder reviews teach more?
+\item In a simulation, how does learning efficiency change with the target, with and without that effect?
+\item How much more engagement would 85\% need to be worth it?
+\end{enumerate}
+We call the answer to (iv) the \emph{minimum engagement gain}: the smallest rise in engagement at which 85\% gives as much learning per user as the other target.
+We compare this gain with what the data show, instead of assuming an engagement effect.
+
+The public data never vary the target, and they contain no revenue or learning-outcome figures. Any effect of the target on the business is therefore an assumption, not a measured fact. We tag such statements \tagI{} (inference) and, where possible, turn them into conditions that an experiment can check.
+For a business, the report offers three things: a threshold it can test (the minimum engagement gain), a review of the risks of a setting that users can neither see nor judge, and a rule for choosing the target through a randomised experiment that protects learning.
+
+%% ------------------------------------------------------------------
+\section{Background}
+\subsection{Spaced repetition and half-life regression}
+We forget a word over time, and the better we have practised it, the slower we forget.
+HLR describes memory with one number per learner and word, the \emph{half-life} $h$: the time after which the chance of remembering the word has dropped to one half. After one half-life the chance is 50\%, after two 25\%, and so on:
+\begin{equation*}
+p=2^{-\Delta/h},
+\end{equation*}
+where $\Delta$ is the time since the last review. Correct answers usually lengthen the half-life, and wrong answers shorten it.
+
+The target recall turns this forgetting curve into a schedule. To ask again when the chance of remembering has fallen to $\pstar$, the app must wait
+\begin{equation*}
+\Delta^{*}=-h\log_2\pstar .
+\end{equation*}
+At a target of 50\% the app waits one half-life. At 85\% it waits about a quarter of a half-life, so the same word comes back about four times as often (Fig.~\ref{fig:dial}).
+
+The app cannot see a learner's half-life, so HLR estimates it from how often the learner has answered the word right and wrong, and from how hard the word is for learners in general. It learns how much each of these matters from millions of past reviews~\cite{settles2016}. Its predictions had at least 45\% less error than two older schedulers that follow fixed rules (Leitner and Pimsleur).
+
+The choice of scheduler also affects the business. Duolingo tested scheduling models on live users and measured how many came back the next day~\cite{settles2016}. When HLR replaced the Leitner scheduler, the share of users who came back to practise fell by 7.3\%, while returns for any activity barely changed. When a simpler version of HLR replaced the full one, returns for any activity rose by 12.0\%. These tests changed the model, not the target, but they show that scheduling can move engagement in both directions.
+
+\subsection{Spacing and desirable difficulty}
+A study of over 1,350 people varied the gap between two study sessions and tested them later~\cite{cepeda2008}. Scores first rose and then fell as the gap grew. The best gap depended on when the test came: about 1.5--3 days for a test one week later, and about 3--5 weeks for a test one year later. The best target may therefore depend on how long learners need to remember, so we vary the test date in our simulation.
+
+Bjork and Bjork distinguish how easily something can be recalled right now from how well it is really learned~\cite{bjork2009}. They argue that some forgetting creates a chance to learn: ``when some skill or knowledge is maximally accessible from memory, little or no learning results from additional instruction or practice'' (p.~61). In this view, reviewing a word you still know well teaches little. A harder review teaches more, as long as you can still answer it. They call such helpful challenges \emph{desirable difficulties}.
+
+Data from another app point the same way. Ye et al.\ fitted a memory model to 220 million review records from MaiMemo, a vocabulary app~\cite{ye2022}. In their model, a correct answer strengthens a word more the less likely the learner was to remember it, almost in proportion to how much had been forgotten. It comes from observed data, not an experiment, but it is the only estimate of the size of the effect we found. One of our two learner models makes the same assumption (Section~\ref{sec:sim}).
+
+Learners also misjudge what helps them. In one study, most learners rated grouped examples as at least as effective as spaced ones, although spacing worked better~\cite{kornell2008}. An easy schedule can therefore feel better than it works.
+
+\subsection{Reference values for the target}
+Anki, a popular flashcard app, lets users choose a ``desired retention'', its name for the target recall. The default is 90\%, and Anki notes that a higher value means shorter gaps and more reviews~\cite{anki}.
+Wilson et al.\ found that some machine-learning algorithms learn fastest when about 85\% of their training answers are correct~\cite{wilson2019}. This concerns machines in training, not human memory, so we use it only as an analogy.
+Neither value comes from engagement data, so 85\% is not simply a ``business'' number. We also found no source that makes 50\% an ``educational'' optimum.
+
+\subsection{Engagement and how it is evaluated}
+Duolingo reports its number of daily active users (DAU) and calls the share of monthly users who are active on a given day (DAU/MAU) an indicator of user engagement~\cite{duo10k}. A company blog post says that lessons matched to each learner's level helped learners learn more and return more often~\cite{birdbrain}. This is the company's own claim, and it is about lessons, not review targets.
+
+Research on motivation gives reasons on both sides. A meta-analysis (a study that combines many studies) finds small positive effects of game elements on learning, motivation and behaviour, though only the effect on learning holds up in the most rigorous studies~\cite{sailer2020}. Self-determination theory counts feeling competent as a basic human need~\cite{ryan2000}. Both suggest that success could help users return, but that step is our inference. On the other hand, flow theory finds that people enjoy a task most when the challenge matches their skill, and that tasks which are too easy become boring~\cite{csik1990} (pp.~52, 74--75). More success is therefore not always more engaging.
+
+When a change may raise one metric and lower another, the standard way to evaluate it is a randomised online experiment (A/B test). It tracks a goal metric together with \emph{guardrail} metrics that must not get worse~\cite{kohavi2020}. For a review scheduler, engagement could be the goal and long-term learning the guardrail.
+
+\subsection{Research gap}
+The literature gives a reason why a high target might cost learning, one estimate from observed data of how much more hard reviews teach, values near 85\% from practice and theory, and mixed, indirect reasons why success might help engagement. What it lacks is a test of how the target of a real scheduler affects both learning and engagement.
+Settles and Meeder compared scheduling models, not targets~\cite{settles2016}. Tabibian et al.\ optimised review schedules on the same Duolingo data, but could not run experiments~\cite{tabibian2019}. This report does not provide such a test either; it works out what such a test would need to show.
+
+%% ------------------------------------------------------------------
+\section{Approach and methods}\label{sec:methods}
+\subsection{Overview and ground rules}
+Duolingo's public data were collected under one scheduler and never vary the target. Each sub-question therefore needs its own method. Sub-questions (i) and (ii) use the data directly (Sections~\ref{sec:i} and \ref{sec:ii}). Sub-question (iii) has to be simulated (Section~\ref{sec:iii}). For (iv) we work out how large an engagement effect would need to be (Section~\ref{sec:iv}).
+
+Three ground rules apply throughout. First, 50\% and 85\% are \emph{hypothetical scenarios}: two points on a range from 30\% to 95\%. Second, we define exactly how we measure learning (Section~\ref{sec:metrics}). Third, we keep simulated learning effects apart from inferred business effects. In the results and discussion, the main claims carry a tag for their evidence: \tagS{} simulated, \tagE{} measured in the data, \tagL{} from the literature, \tagI{} our own inference. A claim that combines several kinds of evidence is only as strong as its weakest part.
+
+We started the literature search from Settles and Meeder and from work that uses the same data, then added the main studies on spacing, desirable difficulty, motivation and online experiments. We preferred peer-reviewed sources and checked the claims we use against the originals. App manuals and company reports are used only for figures from practice. The code at {\def\UrlBreaks{\do\/}\url{https://github.com/DAShaikh10/Duolingo-HLR-Tradeoffs}} produces every number in the report and explains how to rerun it.
+\subsection{Data}\label{sec:data}
+We use Duolingo's public data~\cite{settles2016}: 12.9 million review records from two weeks in 2013, covering eight language pairs. Each record shows a user, a word, the time since the word was last seen, and how often it had been seen and answered correctly. The share of correct answers in a session is the observed recall. We first checked that our version of HLR reproduces the published results (Section~\ref{sec:repro}).
+
+\subsection{Metrics}\label{sec:metrics}
+We measure educational efficacy as \emph{retention at test} \tagS. A learner studies for $S$ days and then stops reviewing. Retention at test is the share of words they are predicted to remember 30 days later. It comes from the model, not from a real test.
+\emph{Workload} is the number of reviews per word. \emph{Efficiency} is the retention gained per review: how much better a word is remembered at the test than with no review at all, divided by the number of reviews.
+\emph{Experienced success} is the share of reviews answered correctly. In the simulation it equals the target by design (Section~\ref{sec:sim}).
+
+\subsection{Empirical test of desirable difficulty}\label{sec:emp}
+HLR does not know whether a review was hard. If hard reviews teach more than HLR assumes, learners should do better than HLR predicts at the next review after a hard one.
+We test this on 466{,}111 pairs of back-to-back sessions for the same user and word. A review counts as harder when HLR predicted a lower chance of recall. The outcome is HLR's error at the next session: observed minus predicted recall. A regression estimates how this error changes when the earlier review was 10 points harder, with controls for past reviews, past accuracy, session size and time to the next review. The strictest version compares only reviews of the same word by the same learner, with confidence intervals that allow for repeated data per user.
+
+\subsection{Simulation: two learner models}\label{sec:sim}
+For each target, we follow 10{,}000 simulated words through a study period. Their starting half-lives vary as word difficulty does in the data. The simulated app is ideal: it knows each word's true half-life and asks again exactly when recall has fallen to the target. The learner then answers correctly with a chance equal to the target. A wrong answer multiplies the half-life by a factor $f$ below 1. A correct answer multiplies it by
+\begin{equation*}
+1+(g-1)\Bigl(\tfrac{1-R}{1-R_{\mathrm{ref}}}\Bigr)^{\kappa},\qquad R=\pstar,\; R_{\mathrm{ref}}=0.9,
+\end{equation*}
+where $R$ is the chance of recall at the moment of review.
+The two learner models differ only in the number $\kappa$. In model A ($\kappa=0$), every correct answer gives the same gain $g$, however easy the review was, as in HLR. In model B ($\kappa>0$), the gain is larger the more the word had been forgotten, as desirable difficulty suggests~\cite{bjork2009}. With $\kappa=1$, the gain grows in proportion to how much had been forgotten, close to what Ye et al.\ found (an exponent of 0.97)~\cite{ye2022}. Both models agree at 90\% recall, which is typical in the data.
+
+We do not know the true learner settings, and the data cannot tell us $\kappa$ (Section~\ref{sec:ii}). Instead of fitting them, we use wide ranges on purpose, from learners who forget fast to learners who forget slowly: starting half-life $h_0\in\{1,3,7\}$ days, gain $g\in\{1.2,1.5,2\}$, penalty $f\in\{0.5,0.7,0.9\}$ and study period $S\in\{30,90\}$ days. This gives 54 learner scenarios, each run for $\kappa\in\{0,0.25,0.5,1\}$. For each result, we report in how many scenarios it holds, or its median and range. Our central scenario is $h_0=3$, $g=1.5$, $f=0.7$, $S=90$.
+We check the results with 30 more random seeds, with $\kappa=1.5$ and 2, and with the test 7, 90 or 365 days after studying. Cases where half-lives shrink with every review (low targets with harsh penalties) are excluded.
+
+\subsection{Business evidence chain}\label{sec:biz}
+We never simulate business outcomes. Instead we ask how much more engagement 85\% would need to make up for lost efficiency. This rests on three business assumptions that an experiment could check:
+\begin{enumerate}[label=(B\arabic*)]
+\item The number of reviews a user does grows in step with engagement $E$.
+\item Each review adds the simulated efficiency $e$, so a user retains $E\cdot e$ words.
+\item Next-day return can be turned into engagement, as described below.
+\end{enumerate}
+
+We first measure engagement in the data \tagE. For each user and day, we relate the share of correct answers to whether the user comes back the next day: across all users (pooled), and within each user by comparing a user's better and worse days.
+
+We then work out the minimum engagement gain \tagS\tagI. Under (B1) and (B2), a target of 85\% does at least as well as another target $p_0$ only if
+\begin{equation*}
+\frac{E_{0.85}}{E_{p_0}}\ \ge\ \frac{e(p_0)}{e(0.85)}.
+\end{equation*}
+In words, 85\% must raise engagement by at least the factor by which it lowers efficiency. For example, if 85\% gives 10\% less learning per review, users must do about 11\% more reviews to learn as much. This needed rise is the \emph{minimum engagement gain}.
+To compare it with the data, we turn the effect measured in the first step into engagement (B3) \tagI. A user who returns each day with probability $q$ stays active for about $1/(1-q)$ days. A small change in $q$ therefore changes engagement by $q/(1-q)$ times as much, about 0.5 at the observed $q=0.34$. This is a rough link, since next-day return is not the same as monthly reviews.
+
+%% ------------------------------------------------------------------
+\section{Results}
+\subsection{(i) Gaps and workload \tagE}\label{sec:i}
+If a word's half-life stays the same, raising the target from 50\% to 85\% shrinks the gap before the next review to about a quarter (0.234 times) for every word. This follows from the formula alone. Applied to HLR's estimates for the 1.29 million test records, the typical (median) gap is 142 days at 50\%, 33 days at 85\% and 10.5 days at 95\%. A typical word would then need 0.6, 2.7 and 8.6 reviews in 90 days (Fig.~\ref{fig:interval}).
+The target matters far more than how hard a word is: at 85\%, the typical gap is 29.5 days for the hardest quarter of words and 43.3 days for the easiest. HLR's half-lives agree only weakly with those observed in the data, so these gaps show what the model implies, not what would happen.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.39\textwidth]{fig1_interval.png}\hspace{0.8cm}
+\includegraphics[width=0.39\textwidth]{fig2_reviews.png}
+\caption{Raising the target from 50\% to 85\% cuts the typical gap before the next review from 142 to 33 days (left). With each word's half-life held fixed, a word needs 2.7 instead of 0.6 reviews in 90 days (right).}
+\label{fig:interval}
+\end{figure*}
+
+\subsection{(ii) Hard reviews in the data \tagE}\label{sec:ii}
+After a review that HLR expected to be hard, learners do no better than HLR predicts at the next review (Fig.~\ref{fig:bins}). HLR's error is about the same in every group, between $-0.09$ and $-0.10$. In the strictest test, a review that was 10 points harder changes the next error by $-0.26$ percentage points (95\% confidence interval $-0.42$ to $-0.11$). The effect is tiny and, if anything, points the wrong way for desirable difficulty.
+
+This does \emph{not} show that hard reviews teach nothing extra, because the test is weak where it matters. Almost all reviews in the data were expected to be easy: the typical predicted recall is 100\%, and only 3.9\% of pairs are below 80\%. A review that looks hard usually just followed a long break. And the timing was set by the old scheduler and by users, not at random. So the data cannot tell us how much more hard reviews teach.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{difficulty_binned.png}
+\caption{HLR's error at the next review is about the same however hard the review before was expected to be: harder reviews are not followed by extra recall (test data; 95\% intervals; 4,351 to 339,085 pairs per group).}
+\label{fig:bins}
+\end{figure}
+
+\subsection{Reproduction and its limits \tagE\tagS}\label{sec:repro}
+We moved the authors' code~\cite{settles2016} from Python~2 to Python~3, kept all their settings, and used the same split: the first 90\% of records (in file order) for training and the last 10\% for testing. Our prediction error is within about 0.001 of the published one (Table~\ref{tab:repro}). We could not find the cause of this small gap, or of a slightly higher average recall in our training data (0.896 against 0.859).
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Model & MAE ours & MAE orig. & AUC ours & AUC orig. \\
+\midrule
+HLR & 0.1290 & 0.128 & 0.5376 & 0.538 \\
+HLR $-$lex & 0.1291 & 0.128 & 0.5369 & 0.537 \\
+Leitner & 0.2347 & 0.235 & 0.5449 & 0.542 \\
+\bottomrule
+\end{tabular}
+\caption{Our reproduction of Settles and Meeder's Table~2 (test data). MAE: average prediction error (lower is better). AUC: how well right and wrong answers are ranked (higher is better). HLR $-$lex omits the word weights.}
+\label{tab:repro}
+\end{table}
+
+Even so, HLR cannot answer our question. It updates a word's half-life only by counting right and wrong answers, so it has no way to show that easy reviews teach less. The fitted model also behaves poorly as a simulated learner: almost all its weight sits in a fixed constant (7.34), while a right or wrong answer barely matters ($+0.008$ and $-0.19$). We therefore use the two learner models of Section~\ref{sec:sim}.
+
+In these models, the fourfold workload of Section~\ref{sec:i} does not carry over, because each review makes the half-life grow. In the central scenario, model A needs 33 reviews in 90 days at 50\% (many wrong answers keep half-lives short), 12 at 85\% and 14 at 95\%. Model B ($\kappa=1$) needs 6.5, 9.4 and 22. So the extra work of a higher target depends on how people learn.
+
+\subsection{(iii) Learning efficiency \tagS}\label{sec:iii}
+In both models, learners remember most at test with the highest target, 95\% (in every scenario with $\kappa$ up to 1). In the central scenario, retention at test is 12\%, 78\% and 90\% at targets of 50\%, 85\% and 95\% in model A, and 51\%, 82\% and 89\% in model B ($\kappa=1$).
+
+The models differ in efficiency: how much each review adds. The more hard reviews teach, the lower the most efficient target (Table~\ref{tab:peaks}, Fig.~\ref{fig:frontier}). In model A it is 90--95\% in 51 of 54 scenarios. There, moving from 85\% towards it gives both more success and more learning per review, so nothing is traded. In model B with $\kappa=1$, the most efficient target is 60--80\% in 53 of 54 scenarios (typically 75\%). The other learner settings shift this point by only a few percentage points.
+If hard reviews teach even more ($\kappa=1.5$ or 2), the most efficient target falls to 45--70\%. Then even total retention often peaks below 95\% (in 72 of 108 cases).
+
+Below a target of about 50\%, results depend mainly on the assumed penalty for wrong answers, so they are weak evidence.
+Rerunning with 30 more random seeds changes no conclusion: results vary by at most 1.9\% in the central scenario, and the most efficient target stays the same in 91--99\% of cases.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Best target & 95\% & 90\% & 85\% & 80\% & 75\% & $\le$70\% \\
+\midrule
+A ($\kappa=0$) & 32 & 19 & 3 & 0 & 0 & 0 \\
+$\kappa=0.25$ & 12 & 22 & 16 & 3 & 1 & 0 \\
+$\kappa=0.5$ & 4 & 8 & 19 & 19 & 4 & 0 \\
+$\kappa=1$ & 0 & 0 & 1 & 6 & 26 & 21 \\
+\bottomrule
+\end{tabular}
+\caption{In how many of the 54 scenarios each target gives the most learning per review (test 30 days after studying). Model A has $\kappa=0$; a higher $\kappa$ means that hard reviews teach more. Targets at which half-lives shrink (Section~\ref{sec:sim}) are not counted.}
+\label{tab:peaks}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig3_frontier.png}
+\caption{Learning per review for each target (assumed learner settings). Left: in the central scenario, the most efficient target is 90\% in model A and 75\% in model B with $\kappa=1$ (dashed: $\kappa=0.5$, best at 80\%). Right: all 54 scenarios, each scaled to its value at 85\%.}
+\label{fig:frontier}
+\end{figure*}
+
+\subsection{(iv) Engagement needed \tagE\tagS\tagI}\label{sec:iv}
+The data cover 238{,}638 user-days from 109{,}504 users; on average, 90\% of answers are correct. Users who succeed more are more likely to come back the next day: 26\% after days below 70\% success, 33\% at 80--90\% and 39\% at 95--99\% (but 26\% at exactly 100\%, on days with few reviews). Across users, 10 points more success goes with 1.1 percentage points more next-day return (95\% confidence interval 0.9 to 1.3; 1.6 on days with at least 10 reviews).
+For the same user, however, the link reverses: a more successful day is followed by slightly less return ($-0.5$ points; interval $-0.9$ to $-0.2$). Motivated users both succeed more and return more, so success itself does not seem to cause the return. The data therefore do not support the idea behind an easy target, that more success makes users return. Only 3.4\% of user-days have success below 70\%, so the data say little about a 50\% target.
+
+Table~\ref{tab:be} compares the minimum engagement gain with the gain the data imply across users (Section~\ref{sec:biz}) \tagI. A gain is needed only where the most efficient target lies below 85\%, which never happens in model A.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Scenarios affected & Needed gain & Implied by data \\
+\midrule
+$\kappa=0.25$ & 7\% (4/54) & 1.0\% (0.4--1.5) & 0.8--1.3\% \\
+$\kappa=0.5$ & 43\% (23/54) & 3.6\% (1.2--6.2) & 0.8--1.3\% \\
+$\kappa=1$ & 98\% (53/54) & 16.2\% (7.9--30.3) & 1.6--2.5\% \\
+\bottomrule
+\end{tabular}
+\caption{Minimum engagement gain for a test 30 days after studying. Share of scenarios where the most efficient target lies below 85\%; the engagement gain 85\% needs to match it (median, with the middle 80\% of scenarios); and the gain the data imply (median; low to high estimate).}
+\label{tab:be}
+\end{table}
+
+If hard reviews teach clearly more ($\kappa=1$), 85\% needs a typical engagement gain of 16\%. The data imply only about 2\% (1.6--2.5\%), and the same-user effect is negative. In no scenario do the data cover the gap. If hard reviews teach only a little more ($\kappa=0.25$ or 0.5), the shortfall is rarer and smaller, but at 0.5 the data still cover it in only 4 of 23 cases. If they teach much more ($\kappa\ge1.5$), even 50\% beats 85\% on efficiency in 89--100\% of scenarios.
+
+The test date matters. The longer learners need to remember, the higher the most efficient target and the smaller the gain 85\% needs. With $\kappa=1$, 85\% needs a typical gain of 27\% for a test one week after studying, 16\% after one month, 9\% after three months and 6\% after a year. After a year, however, a shortfall arises in only 17 of 54 scenarios. Where a shortfall arises, the data cover it in at most 11\% of scenarios (5 of 44, after three months). At every test date, learners remember most at 95\%, and more at 85\% than at 50\%.
+
+Compared with 50\% rather than with the best target, 85\% does well. For $\kappa$ up to 1, it is at least as efficient as 50\% in most scenarios. Where it is not (22\% of the $\kappa=1$ scenarios), it needs a typical gain of 5.8\%, about what the data imply over this larger jump in success (5.7--8.8\%, an extrapolation). Learners also remember more at 85\% than at 50\% in every scenario, typically by 43 percentage points. Only with a test one week after studying is 50\% the more efficient target in about half of the $\kappa=1$ scenarios.
+
+%% ------------------------------------------------------------------
+\section{Discussion}
+\subsection{Interpretation}
+The results show what the value of 85\% depends on: whether a hard review teaches more than an easy one. If it does not, 85\% is close to the most efficient target and little is lost. If it does, a target of 60--80\% teaches more per review, and the engagement seen in the data is far too small to make up the difference \tagS.
+The evidence on this question is mixed. In Duolingo's data, harder reviews are not followed by extra recall, but almost all reviews there were easy \tagE. In MaiMemo's data, a fitted model finds a strong effect, close to model B with $\kappa=1$~\cite{ye2022} \tagL. Neither is an experiment.
+
+Two tempting claims do not hold up. The first is that 85\% is the best target for the business. Success and next-day return go together across users but not for the same user \tagE. We found no source showing that any target maximises engagement, and values near 85\% come from practice and theory for other reasons~\cite{anki,wilson2019} \tagL. The second is that 50\% is the best target for learning. It is the most efficient target in none of our scenarios, and learners remember less at 50\% than at 85\% in all of them \tagS.
+
+\subsection{Business value}
+Table~\ref{tab:case} sets out the business case for the target, including its assumptions, constraints and the resulting decision rule.
+
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{14.1cm}@{}}
+\toprule
+Aspect & Moving from a target of 50\% to 85\% \\
+\midrule
+Decision & Which target recall the app uses; 50\% and 85\% are hypothetical scenarios, not a change Duolingo has made. \\
+Possible benefits & Easy wins may raise engagement, such as daily active users \tagI; learners remember more than at 50\% \tagS. \\
+Possible costs & More learner time \tagE\tagS; less learning per review than a moderate target if hard reviews teach more \tagS. \\
+Who gains, who pays & The company keeps any engagement gain; learners pay with time and lost learning they cannot see \tagI. \\
+Business assumptions & Reviews grow with engagement; each review adds the simulated learning; next-day return converts to engagement \tagI. \\
+Constraints & No data in which the target varies; no revenue or test results; data from 2013; learners choose when to practise; how much more hard reviews teach is unknown. \\
+How to measure & In a randomised experiment: workload in review logs, engagement in activity logs, learning in a delayed test. \\
+Result & 85\% beats 50\% on retention and usually on efficiency \tagS. If hard reviews teach clearly more, it needs about 16\% more engagement than the most efficient target (6--27\%, depending on the test date), while the data suggest about 2\% \tagE\tagS\tagI. \\
+Decision rule & Adopt 85\% only if its measured engagement gain reaches the minimum, with learning as a guardrail; disclose the target \tagI. \\
+\bottomrule
+\end{tabular}
+\caption{The business case for the target at a glance.}
+\label{tab:case}
+\end{table*}
+
+If hard reviews teach clearly more, as the MaiMemo data suggest, 85\% matches the most efficient target only if it raises engagement by about 16\% (Table~\ref{tab:be}), while the data suggest about 2\%. Such a gain would also be large by Duolingo's own standards. The biggest change Settles and Meeder report from switching scheduling models is $+12\%$~\cite{settles2016} \tagL. That was measured differently, but 16\% from the target alone would be unusual \tagI.
+
+Engagement matters commercially because an app that is free to use earns money from users who stay, through subscriptions and advertising \tagI.
+The case also shows a general point about the business value of machine learning. HLR's accuracy says nothing about which target is best, because the model's value reaches the business through a setting that the model cannot evaluate \tagI. The same holds for the alert threshold of a fraud detector or the settings of a recommender. Such settings need their own evaluation, ideally an online experiment with guardrails~\cite{kohavi2020}.
+
+\subsection{Responsibility and requirements}
+The target is a lever on engagement that users do not see (Section~1). Tuning it for engagement at the expense of learning would steer users' behaviour without their knowledge. That is not deceptive in itself. But it conflicts with transparency, because learners cannot see what the target is for or judge its cost~\cite{kornell2008}. It also conflicts with accountability, unless someone checks that the learning claims hold \tagI.
+Fairness is an open question we could not test. Learners who forget faster get a different mix of right and wrong answers at any target, so the same setting may cost some groups more. Privacy matters for our recommendation: the experiment we propose collects test results for each learner, which calls for consent and for collecting no more data than needed. Security risks are modest, since the target is one global setting, but these test results and learning histories need the same protection as other personal data \tagI.
+
+Legal requirements seem limited, but not absent. The EU AI Act counts as high-risk those AI systems that evaluate learning outcomes, including to steer the learning process, in educational and vocational training institutions~\cite{euaiact} (Annex~III, point~3(b)). A consumer app is likely outside that scope, but the same scheduler used through schools might fall within it. The Act also bans purposefully manipulative techniques (Art.~5(1)(a)), but only where they materially distort behaviour and are likely to cause significant harm, which a review target is unlikely to do \tagI.
+A company can govern the target in several ways. It can report learning results next to engagement figures, change the target only through A/B tests that protect learning~\cite{kohavi2020}, let learners choose their own target, as Anki does~\cite{anki}, and tell users what the target is for.
+
+\subsection{Trade-offs and recommendation}
+The main trade-off is between user activity and success on one side and learning per review on the other \tagI. A second trade-off is technical: HLR predicts recall with lower error than older schedulers, but it cannot see how hard a review was, so it is the wrong tool for choosing the target.
+Because the data cannot tell which case holds, a company should not adopt 85\% (or 50\%) on this evidence alone. It should compare several targets, for example 75\%, 85\% and 90\%, in a randomised experiment, with engagement as the goal and long-term learning, measured by a delayed test, as the guardrail. The minimum engagement gain then tells it when 85\% is worth it.
+
+\subsection{Other readings and limitations}
+Several results can be read in more than one way. The flat error in Section~\ref{sec:ii} may mean that hard reviews teach nothing extra, or only that the data, with almost all reviews easy, cannot show it; the MaiMemo results favour the second reading. The negative same-user effect may mean that easy days bring users back less, or only that unusually good days are followed by quieter ones. The positive link across users may reflect motivated users rather than success. And engagement that next-day return misses, such as streaks or session length, could change the comparison with the minimum engagement gain.
+
+The data limit the conclusions as much as the models do. They come from two weeks in 2013, cover eight language pairs and include only people who chose to use the app; the app and its users have changed since. The reviews were timed by an earlier scheduler and by users themselves, so our findings show links, not causes. Recall is high almost everywhere (90\% on average), so the range where a lower target matters is barely observed. The same-user estimates rest on users active on at least two days, who are more engaged than the rest. There are no learning-outcome or revenue data, and HLR's half-life is capped at 9 months.
+The simulation is simplified. Its app asks exactly at the target, while Duolingo's learners chose when to practise, so real reviews come earlier or later. It follows one word at a time, has no users who quit, and predicts recall rather than testing it. Random noise is small (Section~\ref{sec:iii}), but uncertainty about the learner settings is not, and the needed gain depends on the test date (Section~\ref{sec:iv}). The small reproduction gap remains unexplained.
+
+%% ------------------------------------------------------------------
+\section{Conclusion}
+Do easy wins pay off? Compared with hard reviews at 50\%, largely yes. Compared with the most efficient target, not demonstrably. Which comparison matters depends on one open question about memory: does a hard review teach more than an easy one? Duolingo's data and HLR cannot answer it, but data from another app suggest that it does.
+
+In answer to the research question, raising the target from 50\% to 85\% does not lower learning efficiency in most scenarios. Words come back about four times as often if nothing else changes, but 85\% is usually at least as efficient as 50\%, and learners remember more \tagE\tagS. If hard reviews teach clearly more, however, 85\% is less efficient than a moderate target of about 60--80\% \tagS.
+The change is justified if engagement rises by at least the minimum engagement gain. Against 50\%, that gain is zero in most scenarios. Against the most efficient target, it is about 16\% when hard reviews teach clearly more (6--27\%, depending on the test date). The data suggest about 2\%, with a negative effect for the same user \tagE\tagS\tagI.
+
+For a company, three conclusions follow \tagI. First, the target is a product decision that trades user activity against learning. The model's accuracy cannot show this trade-off: a model's value can depend on a setting that the model itself cannot evaluate. Second, the belief that easy wins pay off is not supported. A move to 85\% should follow only from a randomised experiment that tracks long-term learning next to engagement and shows at least the minimum engagement gain. Third, because learners can neither see the target nor judge its cost, the company should tell them what it is for. These conclusions rest on assumed learner settings, on three business assumptions (Section~\ref{sec:biz}) and on observational data from 2013; no business effect was measured.
+
+The report makes four contributions. (1) It reproduces HLR and shows that the model cannot see how hard a review was, so it cannot reveal a cost of easy reviews. (2) It tests desirable difficulty on Duolingo's data and shows how little such data can say. (3) It replaces an assumed engagement effect with a testable minimum engagement gain, which hinges on how much more hard reviews teach. (4) It keeps simulated learning effects apart from inferred business effects and labels claims by their evidence.
+The natural next step is the experiment described above, which would also show how much more hard reviews teach.
+
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{1pt}
+\bibitem{settles2016} B.~Settles and B.~Meeder, ``A trainable spaced repetition model for language learning,'' in \emph{Proc.\ 54th Annu.\ Meeting Assoc.\ Comput.\ Linguistics (ACL)}, Berlin, Germany, 2016, pp.~1848--1858. [Online]. Data and code: \url{https://github.com/duolingo/halflife-regression}
+\bibitem{bjork2009} E.~L.~Bjork and R.~A.~Bjork, ``Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning,'' in \emph{Psychology and the Real World}, M.~A.~Gernsbacher, R.~W.~Pew, L.~M.~Hough, and J.~R.~Pomerantz, Eds., 1st~ed. New York, NY, USA: Worth Publishers, 2009, pp.~56--64.
+\bibitem{duo10k} Duolingo, Inc., ``Annual report on Form 10-K for the fiscal year ended December 31, 2025,'' U.S.\ Securities and Exchange Commission, 2026. [Online]. Available: \url{https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm} (accessed Oct.~2026).
+\bibitem{kornell2008} N.~Kornell and R.~A.~Bjork, ``Learning concepts and categories: Is spacing the `enemy of induction'?'' \emph{Psychol.\ Sci.}, vol.~19, no.~6, pp.~585--592, 2008.
+\bibitem{cepeda2008} N.~J.~Cepeda, E.~Vul, D.~Rohrer, J.~T.~Wixted, and H.~Pashler, ``Spacing effects in learning: A temporal ridgeline of optimal retention,'' \emph{Psychol.\ Sci.}, vol.~19, no.~11, pp.~1095--1102, 2008.
+\bibitem{ye2022} J.~Ye, J.~Su, and Y.~Cao, ``A stochastic shortest path algorithm for optimizing spaced repetition scheduling,'' in \emph{Proc.\ 28th ACM SIGKDD Conf.\ Knowl.\ Discov.\ Data Mining (KDD)}, Washington, DC, USA, 2022, pp.~4381--4390, doi: 10.1145/3534678.3539081. [Online]. Code and fitted model: \url{https://github.com/maimemo/SSP-MMC}
+\bibitem{anki} Anki Manual, ``Deck options: Desired retention.'' docs.ankiweb.net. [Online]. Available: \url{https://docs.ankiweb.net/deck-options.html} (accessed Oct.~2026).
+\bibitem{wilson2019} R.~C.~Wilson, A.~Shenhav, M.~Straccia, and J.~D.~Cohen, ``The Eighty Five Percent Rule for optimal learning,'' \emph{Nature Commun.}, vol.~10, Art.~no.~4646, 2019.
+\bibitem{birdbrain} Duolingo Blog, ``Learning how to help you learn: Introducing Birdbrain,'' Oct.~7, 2020. [Online]. Available: \url{https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/} (accessed Oct.~2026).
+\bibitem{sailer2020} M.~Sailer and L.~Homner, ``The gamification of learning: A meta-analysis,'' \emph{Educ.\ Psychol.\ Rev.}, vol.~32, pp.~77--112, 2020.
+\bibitem{ryan2000} R.~M.~Ryan and E.~L.~Deci, ``Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being,'' \emph{Amer.\ Psychologist}, vol.~55, no.~1, pp.~68--78, 2000.
+\bibitem{csik1990} M.~Csikszentmihalyi, \emph{Flow: The Psychology of Optimal Experience}. New York, NY, USA: Harper \& Row, 1990 (page numbers from the HarperCollins e-book edition).
+\bibitem{kohavi2020} R.~Kohavi, D.~Tang, and Y.~Xu, \emph{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge, U.K.: Cambridge University Press, 2020.
+\bibitem{tabibian2019} B.~Tabibian, U.~Upadhyay, A.~De, A.~Zarezade, B.~Sch\"olkopf, and M.~Gomez-Rodriguez, ``Enhancing human learning via spaced repetition optimization,'' \emph{Proc.\ Nat.\ Acad.\ Sci.\ USA}, vol.~116, no.~10, pp.~3988--3993, 2019.
+\bibitem{euaiact} European Parliament and Council of the European Union, ``Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),'' \emph{Off.\ J.\ Eur.\ Union}, Jul.~12, 2024.
+\end{thebibliography}
+\end{document}
